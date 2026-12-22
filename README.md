@@ -300,7 +300,7 @@ Workflow `.github/workflows/ci.yml` запускается на каждый pus
 ### Jenkins
 
 Multibranch job
-[`hexlet/Hexlet.Meetly`](https://jenkins.lurax.ru/job/hexlet/job/Hexlet.Meetly/),
+[`hexlet/Hexlet.Meetly`](https://jenkins.linnetlab.com/job/hexlet/job/Hexlet.Meetly/),
 pipeline в `infrastructure/jenkins/meetly-quick-linux.jenkinsfile`.
 
 **Сборка запускается только вручную.** Автотриггеров нет: ни webhook, ни
@@ -310,10 +310,6 @@ pipeline в `infrastructure/jenkins/meetly-quick-linux.jenkinsfile`.
 Как запустить: Jenkins → `hexlet/Hexlet.Meetly` → ветка → **Build Now**.
 Новую ветку сначала надо показать Jenkins — **Scan Repository Now** на уровне
 задачи, иначе её job не появится.
-
-Webhook не используется намеренно: хост Jenkins закрыт whitelist-фильтром
-провайдера, подсети GitHub в него не входят, и события не доходят. Открывать
-периметр ради этого не стали.
 
 Стадии на каждую сборку:
 
@@ -326,17 +322,16 @@ Webhook не используется намеренно: хост Jenkins за�
 | Docker image | multi-stage сборка `linnetlab/meetly` |
 | Smoke + Schemathesis | старт контейнера, curl, фаззинг всех операций против спеки |
 | Contract classification | oasdiff-репорт изменений контракта с прошлого релиза |
-| Push to Nexus | только `main`: образ `:BUILD-sha` и `:latest` в docker.lurax.ru |
-| Deploy to VPS | только `main`: автодеплой на meetly.linnetlab.com |
+| Push to Nexus | только `main`: образ `:BUILD-sha` и `:latest` в `docker.linnetlab.com` |
 
 Schemathesis проверяет **собранный образ** (InMemory-хранилище) и блокирует
-пайплайн при дрейфе реализации от OpenAPI. Jenkins — единственный путь
-в Nexus и на VPS.
+пайплайн при дрейфе реализации от OpenAPI. Jenkins публикует образ; релиз
+на Cotton устанавливается отдельно по закреплённому digest.
 
 ### Прод-стек
 
-`infrastructure/deploy/docker-compose.yml` — канонический источник, рабочая
-копия лежит на VPS в `/home/development/meetly/` рядом с `.env`.
+Действующая конфигурация Cotton находится в `/srv/compose/meetly/`; её снимок
+хранится в `LinnetLab.DevOps/Servers/srv-cotton/meetly-app/`.
 
 В compose один сервис — приложение за общим Traefik. База данных вне
 compose: это **хостовый PostgreSQL 18**, тот же кластер обслуживает

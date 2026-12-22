@@ -21,7 +21,7 @@
 
 services:
   meetly-app:
-    image: docker.lurax.ru/linnetlab/meetly:latest
+    image: registry.linnetlab.com/linnetlab/meetly:latest
     container_name: meetly-app
     restart: unless-stopped
     security_opt:
