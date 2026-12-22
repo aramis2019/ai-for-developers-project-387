@@ -216,7 +216,7 @@ pipeline {
             script {
                 try {
                     mail(
-                        to: 'dmipro@lurax.ru',
+                        to: 'dmipro@linnetlab.com',
                         subject: "[Jenkins] ${currentBuild.currentResult}: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                         body: """Build: ${env.JOB_NAME} #${env.BUILD_NUMBER}
 Result: ${currentBuild.currentResult}
