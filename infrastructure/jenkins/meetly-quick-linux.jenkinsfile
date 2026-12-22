@@ -27,7 +27,7 @@ pipeline {
     }
 
     environment {
-        REGISTRY = 'docker.lurax.ru'
+        REGISTRY = 'docker.linnetlab.com'
         IMAGE    = 'linnetlab/meetly'
         DOTNET_CLI_TELEMETRY_OPTOUT = '1'
         DOTNET_NOLOGO = '1'
@@ -204,23 +204,6 @@ pipeline {
                 sh "docker push ${REGISTRY}/${IMAGE}:${IMAGE_TAG}"
                 sh "docker tag ${REGISTRY}/${IMAGE}:${IMAGE_TAG} ${REGISTRY}/${IMAGE}:latest"
                 sh "docker push ${REGISTRY}/${IMAGE}:latest"
-            }
-        }
-
-        stage('Deploy to VPS') {
-            when { branch 'main' }
-            steps {
-                withCredentials([sshUserPrivateKey(
-                    credentialsId: 'vps-ndl-meetly-deploy-ssh',
-                    keyFileVariable: 'DEPLOY_KEY',
-                )]) {
-                    // Ключ зажат forced command-ом в authorized_keys на VPS:
-                    // что бы ни запросили, выполняется только
-                    // /home/development/meetly/deploy.sh (docker compose pull
-                    // && up -d), без шелла и форвардинга. Приложение выходит
-                    // на https://meetly.linnetlab.com через общий Traefik.
-                    sh 'ssh -i "$DEPLOY_KEY" -p 52022 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new dev@5.129.226.164 deploy'
-                }
             }
         }
     }
